@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>研習報名平台｜油廠國小教務處研發組</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{--ink:#2B3A35;--sub:#5E6B63;--line:#E4DCCB;--bg:#F6F0E3;--card:#fff;--clay:#B5573A;--clayL:#F7E6DE;--gold:#C9A24A;--sage:#DCE6D2;--ok:#2F7D5B;--okL:#E2F1E8;--warn:#B7791F;--warnL:#FBF0D9;--bad:#B5383F;--badL:#FBE5E6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;font-size:16px;line-height:1.6}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+.hero{background:var(--ink);color:#F6F0E3;border-radius:22px;padding:24px 24px 20px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#4E6B5F;filter:blur(50px);right:-60px;top:-90px;opacity:.7}
+.hero h1{margin:0;font-family:"Noto Serif TC",serif;font-size:clamp(24px,5vw,34px);font-weight:900;letter-spacing:1px;position:relative}
+.hero .sub{opacity:.85;margin-top:4px;font-size:15px;position:relative}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;position:relative}
+.steps span{background:rgba(246,240,227,.12);border:1px solid rgba(246,240,227,.25);border-radius:99px;padding:3px 12px;font-size:14px}
+.steps b{color:var(--gold)}
+.tabs{display:flex;gap:6px;margin:18px 0 12px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 16px;font-weight:700;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.wc{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s}
+.wc:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(43,58,53,.12)}
+.thumb{aspect-ratio:4/3;background:var(--sage);display:block;width:100%;border:0;padding:0;cursor:pointer;position:relative;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.thumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:24px;color:var(--ink);background:linear-gradient(135deg,#DCE6D2,#F1DCC6)}
+.thumb .vid{position:absolute;right:10px;bottom:10px;background:rgba(43,58,53,.85);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}
+.wb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.wb h3{margin:2px 0 0;font-family:"Noto Serif TC",serif;font-size:20px;font-weight:900;line-height:1.35}
+.wb .st{color:var(--sub);font-size:14px}
+.meta{color:var(--sub);font-size:14px;display:flex;flex-direction:column;gap:2px}
+.bar{height:8px;background:#EFE9DC;border-radius:99px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--clay);border-radius:99px}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.p-open{background:var(--okL);color:var(--ok)}.p-hot{background:var(--warnL);color:var(--warn)}.p-full{background:var(--badL);color:var(--bad)}.p-close{background:#ECE8E0;color:#6F6A60}.p-mine{background:var(--clayL);color:var(--clay)}
+.btn{border:0;border-radius:11px;padding:9px 16px;font-weight:700;cursor:pointer;background:var(--clay);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.dark{background:var(--ink)}.btn.bad{background:var(--bad)}
+.btn.sm{padding:5px 11px;font-size:13px;border-radius:9px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.empty{color:var(--sub);padding:24px 4px;text-align:center}
+.mask{position:fixed;inset:0;background:rgba(30,38,34,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:10px}
+@media(min-width:700px){.mask{align-items:center}}
+.modal{background:#fff;border-radius:20px;max-width:480px;width:100%;padding:20px;max-height:94vh;overflow:auto}
+.modal.wide{max-width:980px}
+.modal h3{margin:0 0 4px;font-size:20px;font-weight:900}
+.dgrid{display:grid;grid-template-columns:1fr;gap:20px}
+@media(min-width:820px){.dgrid{grid-template-columns:1fr 1.1fr}}
+.poster{width:100%;border-radius:12px;display:block;box-shadow:0 8px 20px rgba(43,58,53,.15);cursor:zoom-in}
+.video{width:100%;aspect-ratio:9/16;max-height:70vh;border:0;border-radius:12px;background:#000;margin-top:14px;display:block}
+.video.wide{aspect-ratio:16/9}
+.dtitle{font-family:"Noto Serif TC",serif;font-weight:900;font-size:28px;line-height:1.3;margin:0}
+.info{list-style:none;margin:12px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.info li{display:flex;gap:10px}.info .k{flex:none;width:72px;color:var(--sub);font-size:14px;padding-top:1px}
+.desc{white-space:pre-line;background:#FAF6EC;border-radius:12px;padding:12px 14px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:#F1ECE1;border-radius:99px;padding:2px 10px;font-size:13px}
+.field{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.field label{font-size:14px;font-weight:700}
+.field input,.field select,.field textarea{border:1.5px solid var(--line);border-radius:11px;padding:9px 11px;background:#fff;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--clay)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+.f2>.field,.f3>.field{min-width:0}
+.hint{font-size:13px;color:var(--sub)}
+.err{color:var(--bad);font-size:14px;font-weight:700;margin-top:10px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.summary{background:var(--clayL);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;z-index:40;font-weight:700;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.foot{margin-top:22px;text-align:center;font-size:13px;color:var(--sub)}
+.linkbtn{background:none;border:0;color:var(--sub);text-decoration:underline;cursor:pointer;font-size:13px}
+.notice{background:var(--warnL);color:#7A4E0E;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14px}
+.adminbar{background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+th{background:#FAF6EC;font-weight:700;white-space:nowrap}
+.tbox{overflow-x:auto}
+.mine{display:flex;flex-direction:column;gap:10px}
+.mitem{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.upl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.upl input[type=url]{flex:1;min-width:200px}
+.qrbox{text-align:center}.qrbox img{width:240px;height:240px;image-rendering:pixelated}
+</style></head><body><div id="root"></div><script>
+(function(){
+"use strict";
+/* ========= 部署 Apps Script 後，把網址貼在這裡 ========= */
+var API_URL="";
+/* ===================================================== */
+
+var STATE=null,TODAY="",busy=false,adminCode="",modal=null,view="list",mineName="",toastTimer=null,loadErr="";
+var WD=["日","一","二","三","四","五","六"];
+var DEMO=!/^https:\/\/script\.google\.com\//.test(API_URL);
+
+function api(fn,args){
+  if(DEMO)return Promise.reject(new Error("預覽模式：尚未連接 Google 試算表，無法送出"));
+  return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:fn,args:args||[]})})
+    .then(function(r){return r.json()},function(){throw new Error("連線失敗，請檢查網路後再試")})
+    .then(function(j){if(!j.ok)throw new Error(j.error||"發生錯誤");return j.data});
+}
+function call(fn,args,okMsg,keepModal){
+  busy=true;if(modal)modal.err="";render();
+  return api(fn,args).then(function(st){busy=false;if(st&&st.workshops)load(st);if(!keepModal)modal=null;render();if(okMsg)toast(okMsg);return st},
+    function(e){busy=false;if(modal){modal.err=e.message}else toast(e.message);render();return false});
+}
+function load(st){STATE=st;TODAY=st.today}
+function refresh(){return api(adminCode?"adminState":"getState",adminCode?[adminCode]:[]).then(function(st){load(st);loadErr="";render()},function(e){loadErr=e.message;render()})}
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function parse(k){var p=String(k).split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function md(k){if(!k)return "";var d=parse(k);return (d.getMonth()+1)+"/"+d.getDate()+"（"+WD[d.getDay()]+"）"}
+function roc(k){if(!k)return "";var d=parse(k);return (d.getFullYear()-1911)+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日（"+WD[d.getDay()]+"）"}
+function daysLeft(k){return Math.round((parse(k)-parse(TODAY))/864e5)}
+function toast(m){var t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";document.body.appendChild(t)}t.textContent=m;t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display="none"},4200)}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return ""}}
+function W(id){return STATE.workshops.filter(function(w){return w.id===id})[0]}
+function R(id){return STATE.regs.filter(function(r){return r.id===id})[0]}
+function actRegs(wid){return STATE.regs.filter(function(r){return r.wid===wid&&r.status==="報名"})}
+function timeText(w){return (w.start?w.start:"")+(w.end?"–"+w.end:"")}
+function linkOf(w){return location.origin+location.pathname+"?id="+encodeURIComponent(w.id)}
+function img(u){if(!u)return "";var m=String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]{20,})/);return m?"https://drive.google.com/thumbnail?id="+m[1]+"&sz=w1600":u}
+function video(u){
+  if(!u)return "";var m;
+  if((m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)))return "<iframe class='video"+(/shorts/.test(u)?"":" wide")+"' src='https://www.youtube.com/embed/"+m[1]+"' title='研習影片' allow='autoplay; encrypted-media; picture-in-picture' allowfullscreen></iframe>";
+  if((m=String(u).match(/drive\.google\.com\/file\/d\/([\w-]{20,})/)))return "<iframe class='video' src='https://drive.google.com/file/d/"+m[1]+"/preview' title='研習影片' allow='autoplay' allowfullscreen></iframe>";
+  return "<video class='video' src='"+esc(u)+"' controls playsinline preload='metadata'></video>";
+}
+function stat(w){
+  var n=actRegs(w.id).length,q=w.quota||0,ended=w.date&&TODAY>w.date,closed=w.status!=="開放"||(w.deadline&&TODAY>w.deadline);
+  var full=q>0&&n>=q,can=!ended&&!closed&&!full,pill;
+  if(ended)pill="<span class='pill p-close'>已結束</span>";
+  else if(w.status==="隱藏")pill="<span class='pill p-close'>隱藏中</span>";
+  else if(closed)pill="<span class='pill p-close'>報名截止</span>";
+  else if(full)pill="<span class='pill p-full'>已額滿</span>";
+  else if(q>0&&n>=q*0.8)pill="<span class='pill p-hot'>即將額滿</span>";
+  else{var d=w.deadline?daysLeft(w.deadline):99;pill="<span class='pill p-open'>報名中"+(d<=3?"・剩 "+(d===0?"今天":d+" 天"):"")+"</span>"}
+  return {n:n,q:q,ended:ended,closed:closed,full:full,can:can,pill:pill};
+}
+function rosterOptions(sel){
+  var gs=[],m={};STATE.roster.forEach(function(r){if(!m[r.g]){m[r.g]=[];gs.push(r.g)}m[r.g].push(r)});
+  return "<option value=''>— 請選擇你的身分與姓名 —</option>"+gs.map(function(g){return "<optgroup label='"+esc(g)+"'>"+m[g].map(function(r){return "<option value='"+esc(r.n)+"' "+(r.n===sel?"selected":"")+">"+esc(r.n)+(r.u?"（"+esc(r.u)+"）":"")+"</option>"}).join("")+"</optgroup>"}).join("");
+}
+
+/* ---------- views ---------- */
+function card(w){
+  var s=stat(w),p=img(w.poster);
+  var h="<article class='wc'><button class='thumb' data-a='open' data-id='"+esc(w.id)+"' aria-label='查看 "+esc(w.title)+"'>"+(p?"<img src='"+esc(p)+"' alt='' loading='lazy'>":"<span class='ph'>"+esc(w.title)+"</span>")+(w.video?"<span class='vid'>▶ 有影片</span>":"")+"</button>";
+  h+="<div class='wb'><div>"+s.pill+(mineName&&actRegs(w.id).some(function(r){return r.name===mineName})?" <span class='pill p-mine'>你已報名</span>":"")+"</div><h3>"+esc(w.title)+"</h3>"+(w.subtitle?"<div class='st'>"+esc(w.subtitle)+"</div>":"");
+  h+="<div class='meta'><span>📅 "+md(w.date)+" "+esc(timeText(w))+(w.hours?"・"+esc(w.hours)+" 小時":"")+"</span>"+(w.place?"<span>📍 "+esc(w.place)+"</span>":"")+(w.deadline&&!s.ended?"<span>⏰ "+md(w.deadline)+" 截止</span>":"")+"</div>";
+  h+="<div class='hint'>已報名 <b style='color:var(--ink)'>"+s.n+"</b> 人"+(s.q?" / 名額 "+s.q:"")+"</div>"+(s.q?"<div class='bar'><i style='width:"+Math.min(100,s.n/s.q*100)+"%'></i></div>":"");
+  h+="<div class='acts'><button class='btn ghost sm' data-a='open' data-id='"+esc(w.id)+"'>看詳情</button>"+(s.can?"<button class='btn sm' data-a='reg' data-id='"+esc(w.id)+"'>我要報名</button>":"")+"</div></div></article>";
+  return h;
+}
+function listView(past){
+  var ws=STATE.workshops.filter(function(w){return w.status!=="隱藏"&&(past?TODAY>w.date:!(TODAY>w.date))})
+    .sort(function(a,b){return past?(a.date<b.date?1:-1):(a.date<b.date?-1:1)});
+  if(!ws.length)return "<div class='card empty'>"+(past?"還沒有已結束的研習":"目前沒有開放中的研習，敬請期待 🌱")+"</div>";
+  return "<div class='grid'>"+ws.map(card).join("")+"</div>";
+}
+function mineView(){
+  var h="<div class='card'><div class='field' style='margin-top:0'><label for='m-name'>選擇你的姓名，查看報名紀錄</label><select id='m-name' data-ch='mine'>"+rosterOptions(mineName)+"</select></div></div>";
+  if(!mineName)return h;
+  var rs=STATE.regs.filter(function(r){return r.name===mineName&&r.status==="報名"}).map(function(r){return {r:r,w:W(r.wid)}}).filter(function(x){return x.w})
+    .sort(function(a,b){return a.w.date<b.w.date?1:-1});
+  h+="<div class='mine' style='margin-top:12px'>";
+  if(!rs.length)h+="<div class='card empty'>"+esc(mineName)+" 目前沒有報名紀錄</div>";
+  rs.forEach(function(x){var ended=TODAY>x.w.date;
+    h+="<div class='mitem'><div><b>"+esc(x.w.title)+"</b><div class='hint'>📅 "+md(x.w.date)+" "+esc(timeText(x.w))+(x.w.place?"・📍 "+esc(x.w.place):"")+(x.r.meal?"・餐點："+esc(x.r.meal):"")+"</div></div><div style='display:flex;gap:6px'>"+(ended?"<span class='pill p-close'>已結束</span>":"<span class='pill p-open'>已報名</span><button class='btn ghost sm' data-a='cancel' data-id='"+esc(x.r.id)+"'>取消報名</button>")+"</div></div>";
+  });
+  return h+"</div>";
+}
+function adminView(){
+  if(!adminCode)return "";
+  var ws=STATE.workshops.slice().sort(function(a,b){return a.date<b.date?1:-1});
+  var h="<div class='adminbar'><b>🔧 管理者模式</b><div style='display:flex;gap:8px'><button class='btn sm' data-a='edit'>＋ 新增研習</button><button class='btn ghost sm' data-a='logout'>登出</button></div></div>";
+  h+="<div class='card' style='margin-top:10px'><div class='tbox'><table><thead><tr><th>日期</th><th>研習</th><th>報名</th><th>狀態</th><th>管理</th></tr></thead><tbody>";
+  if(!ws.length)h+="<tr><td colspan='5' class='empty'>還沒有研習，按「新增研習」開始</td></tr>";
+  ws.forEach(function(w){var s=stat(w);
+    h+="<tr><td style='white-space:nowrap'>"+md(w.date)+"</td><td><b>"+esc(w.title)+"</b><div class='hint'>"+s.pill+"</div></td><td style='white-space:nowrap'>"+s.n+(s.q?" / "+s.q:"")+" 人</td><td><select data-ch='wst' data-id='"+esc(w.id)+"' aria-label='狀態'>"+["開放","關閉","隱藏"].map(function(o){return "<option "+(o===w.status?"selected":"")+">"+o+"</option>"}).join("")+"</select></td>";
+    h+="<td><div style='display:flex;gap:4px;flex-wrap:wrap'><button class='btn ghost sm' data-a='edit' data-id='"+esc(w.id)+"'>編輯</button><button class='btn ghost sm' data-a='names' data-id='"+esc(w.id)+"'>名單</button><button class='btn ghost sm' data-a='qr' data-id='"+esc(w.id)+"'>連結／QR</button>"+(s.n?"":"<button class='btn ghost sm' data-a='delw' data-id='"+esc(w.id)+"'>刪除</button>")+"</div></td></tr>";
+  });
+  return h+"</tbody></table></div><div class='hint' style='margin-top:10px'>📝 名單、報名密碼、管理密碼請到 Google 試算表的「名單」「設定」工作表修改。報名資料也會即時寫入「報名」工作表。</div></div>";
+}
+
+function modalHtml(){
+  if(!modal)return "";
+  var dis=busy?"disabled":"",m=modal,h="<div class='mask' data-a='close-bg'><div class='modal"+(m.type==="detail"||m.type==="names"?" wide":"")+"' role='dialog' aria-modal='true'>";
+  if(m.type==="detail"){
+    var w=W(m.id),s=stat(w),names=actRegs(w.id),p=img(w.poster);
+    h+="<div class='row' style='margin-top:0'><button class='btn ghost sm' data-a='close'>✕ 關閉</button></div><div class='dgrid'><div>"+(p?"<img class='poster' src='"+esc(p)+"' alt='"+esc(w.title)+" 海報' data-a='zoom' data-src='"+esc(p)+"'>":"")+video(w.video)+"</div><div>";
+    h+=s.pill+"<h2 class='dtitle' style='margin-top:6px'>"+esc(w.title)+"</h2>"+(w.subtitle?"<div class='hint' style='font-size:16px'>"+esc(w.subtitle)+"</div>":"");
+    h+="<ul class='info'><li><span class='k'>日期</span><b>"+roc(w.date)+"</b></li><li><span class='k'>時間</span><span>"+esc(timeText(w))+(w.hours?"（研習時數 "+esc(w.hours)+" 小時）":"")+"</span></li>"+(w.meet?"<li><span class='k'>集合</span><span>"+esc(w.meet)+"</span></li>":"")+(w.place?"<li><span class='k'>地點</span><span>"+esc(w.place)+"</span></li>":"")+(w.audience?"<li><span class='k'>對象</span><span>"+esc(w.audience)+"</span></li>":"")+"<li><span class='k'>名額</span><span>"+(s.q?s.q+" 人，額滿為止":"不限")+"</span></li>"+(w.deadline?"<li><span class='k'>報名截止</span><span>"+md(w.deadline)+"</span></li>":"")+"</ul>";
+    if(w.desc)h+="<div class='desc'>"+esc(w.desc)+"</div>";
+    h+="<div style='margin-top:14px'><b>已報名 "+names.length+" 人</b><div class='chips'>"+(names.length?names.map(function(r){return "<span class='chip'>"+esc(r.name)+"</span>"}).join(""):"<span class='hint'>還沒有人報名，搶頭香！</span>")+"</div></div>";
+    h+="<div class='row' style='justify-content:flex-start'>"+(s.can?"<button class='btn' data-a='reg' data-id='"+esc(w.id)+"'>我要報名</button>":"")+"<button class='btn ghost' data-a='copy' data-id='"+esc(w.id)+"'>複製報名連結</button></div></div></div>";
+  }else if(m.type==="reg"){
+    var w2=W(m.id);
+    h+="<h3>報名研習</h3><div class='summary'><b>"+esc(w2.title)+"</b><br>"+md(w2.date)+" "+esc(timeText(w2))+(w2.meet?"・"+esc(w2.meet):"")+"</div>";
+    h+="<div class='field'><label for='f-name'>身分／姓名 *</label><select id='f-name'>"+rosterOptions(m.name)+"</select><div class='hint'>依處室、年段分組，找不到名字請洽"+esc(STATE.config.contact)+"</div></div>";
+    if(w2.meal==="是")h+="<div class='field'><label for='f-meal'>餐點 *</label><select id='f-meal'><option>葷食</option><option>素食</option><option>不用餐</option></select></div>";
+    h+="<div class='field'><label for='f-note'>備註（選填）</label><input id='f-note' maxlength='80' placeholder='例：會晚 10 分鐘到'></div>";
+    h+="<div class='field'><label for='f-pass'>報名密碼 *</label><input id='f-pass' type='password' inputmode='numeric' autocomplete='off' placeholder='請輸入學校統一密碼'></div>";
+    h+="<div class='err'>"+esc(m.err||"")+"</div><div class='row'><button class='btn ghost' data-a='close'>取消</button><button class='btn' data-a='doreg' "+dis+">"+(busy?"送出中…":"確認報名")+"</button></div>";
+  }else if(m.type==="cancel"){
+    var r=R(m.id),w3=W(r.wid);
+    h+="<h3>取消報名</h3><div class='summary'>"+esc(r.name)+"<br>"+esc(w3?w3.title:r.title)+(w3?"・"+md(w3.date):"")+"</div>";
+    h+="<div class='field'><label for='c-pass'>輸入報名密碼以確認取消</label><input id='c-pass' type='password' inputmode='numeric' autocomplete='off'></div><div class='hint' style='margin-top:6px'>請只取消自己的報名喔</div>";
+    h+="<div class='err'>"+esc(m.err||"")+"</div><div class='row'><button class='btn ghost' data-a='close'>返回</button><button class='btn bad' data-a='docancel' "+dis+">"+(busy?"處理中…":"確定取消")+"</button></div>";
+  }else if(m.type==="login"){
+    h+="<h3>管理者登入</h3><div class='field'><label for='l-code'>管理密碼</label><input id='l-code' type='password' inputmode='numeric' autocomplete='off'></div><div class='err'>"+esc(m.err||"")+"</div><div class='row'><button class='btn ghost' data-a='close'>取消</button><button class='btn dark' data-a='dologin' "+dis+">登入</button></div>";
+  }else if(m.type==="edit"){
+    var e=m.w;
+    h+="<h3>"+(e.id?"編輯研習":"新增研習")+"</h3>";
+    h+="<div class='field'><label for='e-title'>研習名稱 *</label><input id='e-title' value='"+esc(e.title)+"' maxlength='40'></div>";
+    h+="<div class='field'><label for='e-subtitle'>副標</label><input id='e-subtitle' value='"+esc(e.subtitle)+"' maxlength='40' placeholder='例：油廠國小・社區走讀研習'></div>";
+    h+="<div class='f3'><div class='field'><label for='e-date'>日期 *</label><input id='e-date' type='date' value='"+esc(e.date)+"'></div><div class='field'><label for='e-start'>開始</label><input id='e-start' type='time' value='"+esc(e.start||"13:30")+"'></div><div class='field'><label for='e-end'>結束</label><input id='e-end' type='time' value='"+esc(e.end||"16:30")+"'></div></div>";
+    h+="<div class='f2'><div class='field'><label for='e-place'>地點</label><input id='e-place' value='"+esc(e.place)+"'></div><div class='field'><label for='e-meet'>集合說明</label><input id='e-meet' value='"+esc(e.meet)+"' placeholder='例：13:30 噴水池前集合'></div></div>";
+    h+="<div class='f3'><div class='field'><label for='e-hours'>研習時數</label><input id='e-hours' value='"+esc(e.hours)+"' inputmode='decimal'></div><div class='field'><label for='e-quota'>名額</label><input id='e-quota' type='number' min='0' value='"+esc(e.quota||0)+"'><div class='hint'>0＝不限</div></div><div class='field'><label for='e-deadline'>報名截止日</label><input id='e-deadline' type='date' value='"+esc(e.deadline)+"'></div></div>";
+    h+="<div class='f2'><div class='field'><label for='e-aud'>對象</label><input id='e-aud' value='"+esc(e.audience||"本校教職員")+"'></div><div class='field'><label for='e-meal'>提供餐點／下午茶</label><select id='e-meal'><option "+(e.meal==="是"?"selected":"")+">是</option><option "+(e.meal!=="是"?"selected":"")+">否</option></select><div class='hint'>選「是」會請老師勾葷素</div></div></div>";
+    h+="<div class='field'><label for='e-poster'>海報</label><div class='upl'><input id='e-poster' type='url' value='"+esc(e.poster)+"' placeholder='貼圖片網址，或按右邊上傳'><label class='btn ghost sm'>上傳圖片<input type='file' accept='image/*' data-up='poster' hidden></label></div></div>";
+    h+="<div class='field'><label for='e-video'>影片</label><div class='upl'><input id='e-video' type='url' value='"+esc(e.video)+"' placeholder='YouTube／雲端硬碟連結，或上傳'><label class='btn ghost sm'>上傳影片<input type='file' accept='video/*' data-up='video' hidden></label></div><div class='hint'>上傳影片限 30MB；更大的影片建議先放 YouTube（不公開）再貼連結</div></div>";
+    h+="<div class='field'><label for='e-desc'>說明</label><textarea id='e-desc' rows='5' placeholder='研習亮點、要帶的東西…'>"+esc(e.desc)+"</textarea></div>";
+    h+="<div class='field'><label for='e-status'>狀態</label><select id='e-status'>"+["開放","關閉","隱藏"].map(function(o){return "<option "+(o===(e.status||"開放")?"selected":"")+">"+o+"</option>"}).join("")+"</select></div>";
+    h+="<div class='err'>"+esc(m.err||"")+"</div><div class='row'><button class='btn ghost' data-a='close'>取消</button><button class='btn dark' data-a='save' "+dis+">"+(busy?(m.up||"儲存中…"):"儲存")+"</button></div>";
+  }else if(m.type==="names"){
+    var w4=W(m.id),all=STATE.regs.filter(function(r){return r.wid===m.id});
+    var act=all.filter(function(r){return r.status==="報名"}),meals={};act.forEach(function(r){if(r.meal)meals[r.meal]=(meals[r.meal]||0)+1});
+    h+="<div style='display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center'><h3>"+esc(w4.title)+"・報名名單</h3><button class='btn ghost sm' data-a='close'>✕ 關閉</button></div>";
+    h+="<div class='hint'>報名 "+act.length+" 人"+(Object.keys(meals).length?"｜"+Object.keys(meals).map(function(k){return k+" "+meals[k]}).join("、"):"")+"</div>";
+    h+="<div class='row' style='justify-content:flex-start'><button class='btn sm' data-a='csv' data-id='"+esc(m.id)+"'>下載 CSV</button><button class='btn ghost sm' data-a='print' data-id='"+esc(m.id)+"'>列印簽到表</button></div>";
+    h+="<div class='tbox' style='margin-top:10px'><table><thead><tr><th>#</th><th>姓名</th><th>分組</th><th>職務</th><th>餐點</th><th>備註</th><th>狀態</th><th>報名時間</th><th></th></tr></thead><tbody>";
+    all.forEach(function(r,i){h+="<tr style='"+(r.status!=="報名"?"opacity:.5":"")+"'><td>"+(i+1)+"</td><td><b>"+esc(r.name)+"</b></td><td>"+esc(r.group)+"</td><td>"+esc(r.role)+"</td><td>"+esc(r.meal)+"</td><td>"+esc(r.note)+"</td><td>"+esc(r.status)+"</td><td style='white-space:nowrap'>"+esc(r.time)+"</td><td>"+(r.status==="報名"?"<button class='btn ghost sm' data-a='rst' data-id='"+esc(r.id)+"' data-s='取消'>取消</button>":"<button class='btn ghost sm' data-a='rst' data-id='"+esc(r.id)+"' data-s='報名'>恢復</button>")+"</td></tr>"});
+    if(!all.length)h+="<tr><td colspan='9' class='empty'>還沒有人報名</td></tr>";
+    h+="</tbody></table></div><div class='err'>"+esc(m.err||"")+"</div>";
+  }else if(m.type==="qr"){
+    var w5=W(m.id),url=linkOf(w5),src="";
+    try{var q=qrcode(0,"Q");q.addData(url);q.make();src=q.createDataURL(10,2)}catch(x){}
+    h+="<h3>報名連結與 QR 碼</h3><div class='hint'>"+esc(w5.title)+"</div><div class='qrbox'>"+(src?"<img src='"+src+"' alt='報名 QR 碼'>":"<div class='hint'>QR 產生失敗</div>")+"</div>";
+    h+="<div class='field'><label for='q-url'>報名連結（掃碼或點開會直接跳到這場研習）</label><input id='q-url' value='"+esc(url)+"' readonly></div>";
+    h+="<div class='row'><button class='btn ghost' data-a='copy' data-id='"+esc(w5.id)+"'>複製連結</button>"+(src?"<a class='btn dark' href='"+src+"' download='報名QR_"+esc(w5.title)+".gif'>下載 QR 碼</a>":"")+"<button class='btn ghost' data-a='close'>關閉</button></div>";
+  }else if(m.type==="delw"){
+    var w6=W(m.id);
+    h+="<h3>刪除這場研習？</h3><div class='summary'>"+esc(w6.title)+"・"+md(w6.date)+"</div><div class='hint' style='margin-top:8px'>刪除後無法復原；只是不想顯示，可改成「隱藏」。</div><div class='err'>"+esc(m.err||"")+"</div><div class='row'><button class='btn ghost' data-a='close'>返回</button><button class='btn bad' data-a='dodelw' "+dis+">確定刪除</button></div>";
+  }
+  return h+"</div></div>";
+}
+
+function render(){
+  var root=document.getElementById("root"),f=document.activeElement&&document.activeElement.id;
+  var keep={};if(modal){["f-name","f-meal","f-note","e-title","e-subtitle","e-date","e-start","e-end","e-place","e-meet","e-hours","e-quota","e-deadline","e-aud","e-meal","e-poster","e-video","e-desc","e-status"].forEach(function(id){var el=document.getElementById(id);if(el)keep[id]=el.value})}
+  var c=STATE?STATE.config:{name:"油廠國小 研習報名平台",contact:"教務處研發組"};
+  var h="<div class='wrap'><header class='hero'><h1>"+esc(c.name)+"</h1><div class='sub'>油廠國小教務處研發組｜校內研習一站報名</div><div class='steps'><span><b>1</b> 挑研習</span><span><b>2</b> 選身分與姓名</span><span><b>3</b> 輸入學校密碼</span><span>✔ 完成</span></div></header>";
+  if(DEMO)h+="<div class='notice'>🛠 預覽模式：尚未連接 Google 試算表，畫面為示範資料，無法實際報名。</div>";
+  if(loadErr)h+="<div class='notice'>⚠️ "+esc(loadErr)+" <button class='btn ghost sm' data-a='reload'>重新載入</button></div>";
+  if(!STATE){h+="<div class='card empty' style='margin-top:16px'>載入中…</div></div>";root.innerHTML=h;return}
+  h+=adminView();
+  h+="<nav class='tabs' aria-label='切換'>"+[["list","近期研習"],["mine","我的報名"],["past","已結束"]].map(function(t){return "<button class='tab' data-a='view' data-v='"+t[0]+"' aria-pressed='"+(view===t[0])+"'>"+t[1]+"</button>"}).join("")+"</nav>";
+  h+=view==="mine"?mineView():listView(view==="past");
+  h+="<div class='foot'>"+esc(c.contact)+"・有問題請洽承辦人"+(adminCode?"":"<br><button class='linkbtn' data-a='login'>管理者登入</button>")+"</div></div>";
+  h+=modalHtml();
+  root.innerHTML=h;
+  Object.keys(keep).forEach(function(id){var el=document.getElementById(id);if(el)el.value=keep[id]});
+  if(f){var el=document.getElementById(f);if(el)el.focus()}
+}
+
+/* ---------- actions ---------- */
+function v(id){var el=document.getElementById(id);return el?el.value.trim():""}
+function readEdit(){return {id:modal.w.id||"",title:v("e-title"),subtitle:v("e-subtitle"),date:v("e-date"),start:v("e-start"),end:v("e-end"),place:v("e-place"),meet:v("e-meet"),hours:v("e-hours"),audience:v("e-aud"),quota:v("e-quota")||"0",deadline:v("e-deadline"),poster:v("e-poster"),video:v("e-video"),desc:document.getElementById("e-desc").value,meal:v("e-meal"),status:v("e-status")}}
+function csvOf(id){
+  var rows=[["姓名","分組","職務","餐點","備註","狀態","報名時間"]].concat(STATE.regs.filter(function(r){return r.wid===id}).map(function(r){return [r.name,r.group,r.role,r.meal,r.note,r.status,r.time]}));
+  return "\ufeff"+rows.map(function(r){return r.map(function(x){return '"'+String(x||"").replace(/"/g,'""')+'"'}).join(",")}).join("\r\n");
+}
+function download(name,text){var b=new Blob([text],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function printSheet(id){
+  var w=W(id),rs=actRegs(id);
+  var rows=rs.map(function(r,i){return "<tr><td>"+(i+1)+"</td><td>"+esc(r.group)+"</td><td>"+esc(r.name)+"</td><td></td><td></td></tr>"}).join("");
+  for(var i=rs.length;i<rs.length+5;i++)rows+="<tr><td>"+(i+1)+"</td><td></td><td></td><td></td><td></td></tr>";
+  var html="<!DOCTYPE html><html lang='zh-Hant'><head><meta charset='utf-8'><title>簽到表</title><style>body{font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;margin:24px}h1{font-size:22px;text-align:center;margin:0}p{text-align:center;margin:6px 0 14px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:8px;font-size:15px;height:34px}th{background:#eee}</style></head><body><h1>高雄市油廠國小　"+esc(w.title)+"　簽到表</h1><p>"+roc(w.date)+" "+esc(timeText(w))+(w.place?"｜"+esc(w.place):"")+(w.hours?"｜研習時數 "+esc(w.hours)+" 小時":"")+"</p><table><thead><tr><th style='width:44px'>#</th><th style='width:22%'>處室／年段</th><th style='width:22%'>姓名</th><th>簽到</th><th>簽退</th></tr></thead><tbody>"+rows+"</tbody></table><script>window.onload=function(){window.print()}<\/script></body></html>";
+  var win=window.open("","_blank");if(!win){toast("請允許彈出視窗後再試");return}win.document.write(html);win.document.close();
+}
+function copy(text){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(function(){toast("已複製報名連結")},function(){prompt("複製這個連結：",text)})}
+function fileToB64(file,isImg){
+  return new Promise(function(res,rej){
+    if(!isImg){if(file.size>30*1024*1024){rej(new Error("影片超過 30MB，請先上傳 YouTube 再貼連結"));return}
+      var fr=new FileReader();fr.onload=function(){res({b64:String(fr.result).split(",")[1],mime:file.type||"video/mp4",name:file.name})};fr.onerror=function(){rej(new Error("讀取檔案失敗"))};fr.readAsDataURL(file);return}
+    var im=new Image(),u=URL.createObjectURL(file);
+    im.onload=function(){var s=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res({b64:cv.toDataURL("image/jpeg",0.86).split(",")[1],mime:"image/jpeg",name:file.name.replace(/\.\w+$/,"")+".jpg"})};
+    im.onerror=function(){rej(new Error("無法讀取這張圖片"))};im.src=u;
+  });
+}
+
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest("[data-a]");if(!t)return;var a=t.getAttribute("data-a"),id=t.getAttribute("data-id");
+  if(a==="close-bg"){if(ev.target===t&&!busy){modal=null;render()}return}
+  if(a==="close"){modal=null;render();return}
+  if(a==="reload"){refresh();return}
+  if(a==="view"){view=t.getAttribute("data-v");render();return}
+  if(a==="open"){modal={type:"detail",id:id};render();return}
+  if(a==="zoom"){window.open(t.getAttribute("data-src"),"_blank");return}
+  if(a==="reg"){modal={type:"reg",id:id,name:mineName||ls("trName")};render();return}
+  if(a==="copy"){copy(linkOf(W(id)));return}
+  if(a==="doreg"){
+    var name=v("f-name"),pw=v("f-pass");if(!name){modal.err="請選擇你的姓名";render();return}if(!pw){modal.err="請輸入報名密碼";render();return}
+    modal.name=name;ls("trName",name);mineName=name;
+    call("register",[modal.id,name,v("f-meal"),v("f-note"),pw],"報名成功！到時見 🌿");return}
+  if(a==="cancel"){modal={type:"cancel",id:id};render();return}
+  if(a==="docancel"){var p=v("c-pass");if(!p){modal.err="請輸入報名密碼";render();return}call("cancel",[modal.id,p],"已取消報名");return}
+  if(a==="login"){modal={type:"login"};render();return}
+  if(a==="dologin"){var code=v("l-code");busy=true;render();
+    api("adminState",[code]).then(function(st){busy=false;adminCode=code;load(st);modal=null;render();toast("已進入管理者模式")},function(e){busy=false;modal.err=e.message;render()});return}
+  if(a==="logout"){adminCode="";modal=null;refresh();return}
+  if(a==="edit"){var w=id?W(id):{};modal={type:"edit",w:JSON.parse(JSON.stringify(w))};render();return}
+  if(a==="save"){var d=readEdit();modal.w=d;if(!d.title){modal.err="請填研習名稱";render();return}if(!d.date){modal.err="請選日期";render();return}
+    call("adminSave",[adminCode,d],"已儲存");return}
+  if(a==="names"){modal={type:"names",id:id};render();return}
+  if(a==="rst"){call("adminRegStatus",[adminCode,id,t.getAttribute("data-s")],"已更新",true);return}
+  if(a==="csv"){download(W(id).title+"_報名名單.csv",csvOf(id));return}
+  if(a==="print"){printSheet(id);return}
+  if(a==="qr"){modal={type:"qr",id:id};render();return}
+  if(a==="delw"){modal={type:"delw",id:id};render();return}
+  if(a==="dodelw"){call("adminDeleteWorkshop",[adminCode,modal.id],"已刪除");return}
+});
+document.addEventListener("change",function(ev){
+  var t=ev.target;
+  if(t.getAttribute("data-ch")==="mine"){mineName=t.value;if(mineName)ls("trName",mineName);render();return}
+  if(t.getAttribute("data-ch")==="wst"){call("adminSetStatus",[adminCode,t.getAttribute("data-id"),t.value],"狀態已更新");return}
+  var up=t.getAttribute("data-up");
+  if(up&&t.files&&t.files[0]){
+    modal.w=readEdit();busy=true;modal.up=up==="poster"?"上傳海報中…":"上傳影片中…（大檔請稍候）";modal.err="";render();
+    fileToB64(t.files[0],up==="poster").then(function(f){return api("adminUpload",[adminCode,f.name,f.mime,f.b64])})
+      .then(function(r){busy=false;modal.w[up]=r.url;modal.up="";render();toast(up==="poster"?"海報已上傳":"影片已上傳")},function(e){busy=false;modal.up="";modal.err=e.message;render()});
+  }
+});
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape"&&modal&&!busy){modal=null;render()}
+  if(ev.key==="Enter"&&ev.target.id==="l-code"){document.querySelector("[data-a=dologin]").click()}
+});
+
+/* ---------- start ---------- */
+function openDeep(){var m=location.search.match(/[?&]id=([^&]+)/);if(m&&STATE){var id=decodeURIComponent(m[1]);if(W(id))modal={type:"detail",id:id}}}
+mineName=ls("trName");
+if(DEMO){
+  var t=new Date(),k=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2);
+  load({today:k,config:{name:"油廠國小 研習報名平台",contact:"教務處研發組"},
+    roster:[{g:"教務處",n:"吳映親",u:"研發組長"},{g:"一年級",n:"示範老師A",u:"級任"},{g:"科任",n:"示範老師B",u:"科任"}],
+    workshops:[{id:"W-demo",title:"從油廠出發，走進眷村",subtitle:"油廠國小・社區走讀研習",date:"2027-01-06",start:"13:30",end:"16:30",place:"左營海軍眷村文化園區（建業新村）",meet:"13:30 噴水池前集合",hours:"3",audience:"本校教職員",quota:0,deadline:"2026-12-25",poster:"media/walk-poster.jpg",video:"media/walk-promo.mp4",desc:"腳步有溫度，土地有故事。\n從油廠出發，步行約 2.8 公里走進左營海軍眷村文化園區，看老屋、逛巷弄，用台語認識在地地名與故事。\n備有在地美食文青風下午茶，錯過可惜！\n\n請穿好走的鞋、帶水壺與帽子。",meal:"是",status:"開放"}],
+    regs:[{id:"R1",wid:"W-demo",name:"示範老師A",group:"一年級",role:"級任",meal:"葷食",status:"報名",time:""}]});
+  openDeep();render();
+}else{render();refresh().then(function(){openDeep();render()})}
+})();
+</script></body></html>
