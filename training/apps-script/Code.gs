@@ -3,13 +3,18 @@
  * 前端頁面放在 GitHub Pages（training/index.html），用 POST 呼叫本 Web App。
  *
  * 安裝（只做一次）：
- * 1. 新增一份 Google 試算表 → 擴充功能 → Apps Script → 貼上本檔 → 儲存
- * 2. 函式選 setup → 執行 → 授權
+ * 1. script.google.com 新專案（或試算表 → 擴充功能 → Apps Script）→ 貼上本檔
+ * 2. 填好最上面的 INIT_REGISTER_PW、INIT_ADMIN_PW → 儲存 → 函式選 setup → 執行 → 授權
  * 3. 部署 → 新增部署作業 → 類型「網頁應用程式」
  *    執行身分：我；誰可以存取：所有人 → 部署 → 複製網址（…/exec）
  * 4. 把網址貼到 training/index.html 的 API_URL
  * 密碼都放在「設定」工作表，不寫在網頁程式碼裡。
  */
+
+/* ===== 第一次執行 setup 前填這裡（只會寫進試算表一次，之後請到「設定」工作表修改） ===== */
+var INIT_REGISTER_PW = '';   // 全校報名密碼
+var INIT_ADMIN_PW = '';      // 管理者密碼（留空會自動產生 6 碼）
+/* ================================================================================ */
 
 var SH = { cfg: '設定', roster: '名單', ws: '研習', reg: '報名' };
 var TZ = 'Asia/Taipei';
@@ -21,22 +26,42 @@ var WS_HEAD = ['編號', '研習名稱', '副標', '日期', '開始', '結束',
 var REG_COLS = ['id', 'wid', 'title', 'name', 'group', 'role', 'meal', 'note', 'status', 'time', 'cancelTime'];
 var REG_HEAD = ['報名編號', '研習編號', '研習名稱', '姓名', '處室/年段', '職務', '餐點', '備註', '狀態', '報名時間', '取消時間'];
 
+/* ================= 試算表 =================
+ * 從試算表「擴充功能 → Apps Script」建立：直接用那份試算表。
+ * 從 script.google.com 獨立建立：第一次執行 setup 會自動新建一份試算表並記住。 */
+var SS_CACHE = null;
+function ss_() {
+  if (SS_CACHE) return SS_CACHE;
+  var ss = SpreadsheetApp.getActive();
+  if (!ss) {
+    var props = PropertiesService.getScriptProperties(), id = props.getProperty('SHEET_ID');
+    if (id) ss = SpreadsheetApp.openById(id);
+    else {
+      ss = SpreadsheetApp.create('研習報名平台（資料）');
+      props.setProperty('SHEET_ID', ss.getId());
+      Logger.log('📊 已建立試算表：' + ss.getUrl());
+    }
+  }
+  SS_CACHE = ss;
+  return ss;
+}
+
 /* ================= 安裝 ================= */
 function setup() {
-  var ss = SpreadsheetApp.getActive();
+  var ss = ss_();
   var cfg = sheet_(SH.cfg, ['項目', '內容', '說明']);
   if (cfg.getLastRow() < 2) {
-    var admin = String(Math.floor(100000 + Math.random() * 900000));
+    var admin = String(INIT_ADMIN_PW || Math.floor(100000 + Math.random() * 900000));
     cfg.getRange('B2:B6').setNumberFormat('@');  // 先設純文字，密碼開頭的 0 才不會被吃掉
     cfg.getRange(2, 1, 5, 3).setValues([
       ['平台名稱', '油廠國小 研習報名平台', '顯示在網頁標題'],
       ['承辦', '教務處研發組', '顯示在網頁底部'],
-      ['報名密碼', '', '全校教職員報名／取消時輸入（請自行填入）'],
+      ['報名密碼', String(INIT_REGISTER_PW), '全校教職員報名／取消時輸入'],
       ['管理密碼', admin, '管理者登入用，請自行修改'],
       ['檔案資料夾ID', '', '上傳的海報影片存放處（setup 自動建立）']
     ]);
     Logger.log('🔐 管理密碼：' + admin + '（可到「設定」工作表修改）');
-    Logger.log('⚠️ 請到「設定」工作表 B4 填入全校報名密碼');
+    if (!INIT_REGISTER_PW) Logger.log('⚠️ 請到「設定」工作表 B4 填入全校報名密碼');
   }
   var ro = sheet_(SH.roster, ['分組', '姓名', '職務']);
   if (ro.getLastRow() < 2) {
@@ -50,11 +75,12 @@ function setup() {
   folder_();
   var d = ss.getSheetByName('工作表1') || ss.getSheetByName('Sheet1');
   if (d && d.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(d);
+  Logger.log('📊 資料試算表：' + ss.getUrl());
   Logger.log('✅ 完成。下一步：部署 → 新增部署作業 → 網頁應用程式（執行身分：我／存取：所有人）');
 }
 
 function sheet_(name, head) {
-  var ss = SpreadsheetApp.getActive();
+  var ss = ss_();
   var s = ss.getSheetByName(name) || ss.insertSheet(name);
   if (s.getLastRow() === 0) {
     s.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#2B3A35').setFontColor('#ffffff');
@@ -89,7 +115,7 @@ function doPost(e) {
 
 /* ================= 讀取 ================= */
 function cfg_() {
-  var v = SpreadsheetApp.getActive().getSheetByName(SH.cfg).getDataRange().getValues(), m = {};
+  var v = ss_().getSheetByName(SH.cfg).getDataRange().getValues(), m = {};
   for (var i = 1; i < v.length; i++) m[String(v[i][0]).trim()] = String(v[i][1]).trim();
   return m;
 }
@@ -102,7 +128,7 @@ function str_(v, kind) {
 }
 
 function rows_(name, cols) {
-  var s = SpreadsheetApp.getActive().getSheetByName(name), v = s.getDataRange().getValues(), out = [];
+  var s = ss_().getSheetByName(name), v = s.getDataRange().getValues(), out = [];
   for (var i = 1; i < v.length; i++) {
     if (!String(v[i][0]).trim()) continue;
     var o = { _row: i + 1 };
@@ -113,7 +139,7 @@ function rows_(name, cols) {
 }
 
 function roster_() {
-  var v = SpreadsheetApp.getActive().getSheetByName(SH.roster).getDataRange().getValues();
+  var v = ss_().getSheetByName(SH.roster).getDataRange().getValues();
   if (v.length < 2) return [];
   var h = v[0].map(function (x) { return String(x); }), gi = -1, ni = -1, ui = -1;
   h.forEach(function (x, i) {
@@ -179,7 +205,7 @@ function register(wid, name, meal, note, pw) {
     var now = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss');
     var id = 'R' + Utilities.formatDate(new Date(), TZ, 'yyMMddHHmmss') + Math.floor(Math.random() * 90 + 10);
     var row = [id, wid, w.title, name, p.g, p.u, meal || '', String(note || '').slice(0, 80), '報名', now, ''];
-    var s = SpreadsheetApp.getActive().getSheetByName(SH.reg);
+    var s = ss_().getSheetByName(SH.reg);
     s.getRange(s.getLastRow() + 1, 1, 1, row.length).setNumberFormat('@').setValues([row]);
   } finally { lock.releaseLock(); }
   return getState();
@@ -196,7 +222,7 @@ function cancel(regId, pw) {
 }
 
 function setReg_(row, status) {
-  var s = SpreadsheetApp.getActive().getSheetByName(SH.reg);
+  var s = ss_().getSheetByName(SH.reg);
   s.getRange(row, REG_COLS.indexOf('status') + 1).setValue(status);
   s.getRange(row, REG_COLS.indexOf('cancelTime') + 1)
     .setValue(status === '取消' ? Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss') : '');
@@ -223,7 +249,7 @@ function adminSave(code, w) {
   admin_(code);
   if (!w || !String(w.title || '').trim()) throw new Error('請填研習名稱');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(w.date || '')) throw new Error('請選研習日期');
-  var s = SpreadsheetApp.getActive().getSheetByName(SH.ws);
+  var s = ss_().getSheetByName(SH.ws);
   var list = rows_(SH.ws, WS_COLS), old = w.id ? list.filter(function (x) { return x.id === w.id; })[0] : null;
   if (!old) {
     w.id = 'W' + Utilities.formatDate(new Date(), TZ, 'yyMMddHHmmss');
@@ -235,7 +261,7 @@ function adminSave(code, w) {
   var at = old ? old._row : s.getLastRow() + 1;
   s.getRange(at, 1, 1, row.length).setNumberFormat('@').setValues([row]);
   if (old && old.title !== w.title) {
-    var rs = SpreadsheetApp.getActive().getSheetByName(SH.reg), col = REG_COLS.indexOf('title') + 1;
+    var rs = ss_().getSheetByName(SH.reg), col = REG_COLS.indexOf('title') + 1;
     rows_(SH.reg, REG_COLS).forEach(function (r) { if (r.wid === w.id) rs.getRange(r._row, col).setValue(w.title); });
   }
   var st = adminState(code); st.savedId = w.id; return st;
@@ -246,7 +272,7 @@ function adminSetStatus(code, wid, status) {
   if (['開放', '關閉', '隱藏'].indexOf(status) < 0) throw new Error('狀態不正確');
   var w = rows_(SH.ws, WS_COLS).filter(function (x) { return x.id === wid; })[0];
   if (!w) throw new Error('找不到研習');
-  SpreadsheetApp.getActive().getSheetByName(SH.ws).getRange(w._row, WS_COLS.indexOf('status') + 1).setValue(status);
+  ss_().getSheetByName(SH.ws).getRange(w._row, WS_COLS.indexOf('status') + 1).setValue(status);
   return adminState(code);
 }
 
@@ -256,7 +282,7 @@ function adminDeleteWorkshop(code, wid) {
   if (!w) throw new Error('找不到研習');
   if (rows_(SH.reg, REG_COLS).some(function (r) { return r.wid === wid && r.status === '報名'; }))
     throw new Error('已有人報名，請改用「隱藏」保留紀錄');
-  SpreadsheetApp.getActive().getSheetByName(SH.ws).deleteRow(w._row);
+  ss_().getSheetByName(SH.ws).deleteRow(w._row);
   return adminState(code);
 }
 
@@ -264,7 +290,7 @@ function adminRegStatus(code, regId, status) {
   admin_(code);
   var r = rows_(SH.reg, REG_COLS).filter(function (x) { return x.id === regId; })[0];
   if (!r) throw new Error('找不到這筆報名');
-  if (status === '刪除') SpreadsheetApp.getActive().getSheetByName(SH.reg).deleteRow(r._row);
+  if (status === '刪除') ss_().getSheetByName(SH.reg).deleteRow(r._row);
   else setReg_(r._row, status === '報名' ? '報名' : '取消');
   return adminState(code);
 }
@@ -274,7 +300,7 @@ function folder_() {
   var c = cfg_(), id = c['檔案資料夾ID'];
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
   var f = DriveApp.createFolder('研習報名平台_海報影片');
-  var s = SpreadsheetApp.getActive().getSheetByName(SH.cfg), v = s.getDataRange().getValues();
+  var s = ss_().getSheetByName(SH.cfg), v = s.getDataRange().getValues();
   for (var i = 1; i < v.length; i++) if (v[i][0] === '檔案資料夾ID') s.getRange(i + 1, 2).setValue(f.getId());
   return f;
 }
