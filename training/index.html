@@ -139,9 +139,12 @@ function stat(w){
   else{var d=w.deadline?daysLeft(w.deadline):99;pill="<span class='pill p-open'>報名中"+(d<=3?"・剩 "+(d===0?"今天":d+" 天"):"")+"</span>"}
   return {n:n,q:q,ended:ended,closed:closed,full:full,can:can,pill:pill};
 }
-function rosterOptions(sel){
-  var gs=[],m={};STATE.roster.forEach(function(r){if(!m[r.g]){m[r.g]=[];gs.push(r.g)}m[r.g].push(r)});
-  return "<option value=''>— 請選擇你的身分與姓名 —</option>"+gs.map(function(g){return "<optgroup label='"+esc(g)+"'>"+m[g].map(function(r){return "<option value='"+esc(r.n)+"' "+(r.n===sel?"selected":"")+">"+esc(r.n)+(r.u?"（"+esc(r.u)+"）":"")+"</option>"}).join("")+"</optgroup>"}).join("");
+var EXT="__ext__",EXT_GROUP="兼任／代課教師";
+function rosterOptions(sel,mode){
+  var gs=[],m={},seen={};STATE.roster.forEach(function(r){seen[r.n]=1;if(!m[r.g]){m[r.g]=[];gs.push(r.g)}m[r.g].push(r)});
+  if(mode==="mine")STATE.regs.forEach(function(r){if(r.group===EXT_GROUP&&!seen[r.name]){seen[r.name]=1;if(!m[EXT_GROUP]){m[EXT_GROUP]=[];gs.push(EXT_GROUP)}m[EXT_GROUP].push({g:EXT_GROUP,n:r.name,u:r.role})}});
+  var ext=mode==="reg"?"<optgroup label='不在名單上'><option value='"+EXT+"' "+(sel===EXT?"selected":"")+">我是兼任／代理／代課老師（手動填寫）</option></optgroup>":"";
+  return "<option value=''>— 請選擇你的身分與姓名 —</option>"+ext+gs.map(function(g){return "<optgroup label='"+esc(g)+"'>"+m[g].map(function(r){return "<option value='"+esc(r.n)+"' "+(r.n===sel?"selected":"")+">"+esc(r.n)+(r.u?"（"+esc(r.u)+"）":"")+"</option>"}).join("")+"</optgroup>"}).join("");
 }
 
 /* ---------- views ---------- */
@@ -161,7 +164,7 @@ function listView(past){
   return "<div class='grid'>"+ws.map(card).join("")+"</div>";
 }
 function mineView(){
-  var h="<div class='card'><div class='field' style='margin-top:0'><label for='m-name'>選擇你的姓名，查看報名紀錄</label><select id='m-name' data-ch='mine'>"+rosterOptions(mineName)+"</select></div></div>";
+  var h="<div class='card'><div class='field' style='margin-top:0'><label for='m-name'>選擇你的姓名，查看報名紀錄</label><select id='m-name' data-ch='mine'>"+rosterOptions(mineName,"mine")+"</select></div></div>";
   if(!mineName)return h;
   var rs=STATE.regs.filter(function(r){return r.name===mineName&&r.status==="報名"}).map(function(r){return {r:r,w:W(r.wid)}}).filter(function(x){return x.w})
     .sort(function(a,b){return a.w.date<b.w.date?1:-1});
@@ -199,7 +202,11 @@ function modalHtml(){
   }else if(m.type==="reg"){
     var w2=W(m.id);
     h+="<h3>報名研習</h3><div class='summary'><b>"+esc(w2.title)+"</b><br>"+md(w2.date)+" "+esc(timeText(w2))+(w2.meet?"・"+esc(w2.meet):"")+"</div>";
-    h+="<div class='field'><label for='f-name'>身分／姓名 *</label><select id='f-name'>"+rosterOptions(m.name)+"</select><div class='hint'>依處室、年段分組，找不到名字請洽"+esc(STATE.config.contact)+"</div></div>";
+    h+="<div class='field'><label for='f-name'>身分／姓名 *</label><select id='f-name' data-ch='regname'>"+rosterOptions(m.name,"reg")+"</select><div class='hint'>依處室、年段分組；兼任、代理、代課老師請選最上面的「手動填寫」</div></div>";
+    if(m.name===EXT){
+      h+="<div class='f2'><div class='field'><label for='f-xname'>姓名 *</label><input id='f-xname' maxlength='20' autocomplete='name' placeholder='請填全名'></div><div class='field'><label for='f-xtype'>身分 *</label><select id='f-xtype'><option>兼任教師</option><option>代理教師</option><option>代課教師</option><option>其他</option></select></div></div>";
+      h+="<div class='field'><label for='f-xunit'>任教科目／班級</label><input id='f-xunit' maxlength='20' placeholder='例：美術、三年級代課'></div>";
+    }
     if(w2.meal==="是")h+="<div class='field'><label for='f-meal'>餐點 *</label><select id='f-meal'><option>葷食</option><option>素食</option><option>不用餐</option></select></div>";
     h+="<div class='field'><label for='f-note'>備註（選填）</label><input id='f-note' maxlength='80' placeholder='例：會晚 10 分鐘到'></div>";
     h+="<div class='field'><label for='f-pass'>報名密碼 *</label><input id='f-pass' type='password' inputmode='numeric' autocomplete='off' placeholder='請輸入學校統一密碼'></div>";
@@ -250,7 +257,7 @@ function modalHtml(){
 
 function render(){
   var root=document.getElementById("root"),f=document.activeElement&&document.activeElement.id;
-  var keep={};if(modal){["f-name","f-meal","f-note","e-title","e-subtitle","e-date","e-start","e-end","e-place","e-meet","e-hours","e-quota","e-deadline","e-aud","e-meal","e-poster","e-video","e-desc","e-status"].forEach(function(id){var el=document.getElementById(id);if(el)keep[id]=el.value})}
+  var keep={};if(modal){["f-name","f-xname","f-xtype","f-xunit","f-meal","f-note","e-title","e-subtitle","e-date","e-start","e-end","e-place","e-meet","e-hours","e-quota","e-deadline","e-aud","e-meal","e-poster","e-video","e-desc","e-status"].forEach(function(id){var el=document.getElementById(id);if(el)keep[id]=el.value})}
   var c=STATE?STATE.config:{name:"油廠國小 研習報名平台",contact:"教務處研發組"};
   var h="<div class='wrap'><header class='hero'><h1>"+esc(c.name)+"</h1><div class='sub'>油廠國小教務處研發組｜校內研習一站報名</div><div class='steps'><span><b>1</b> 挑研習</span><span><b>2</b> 選身分與姓名</span><span><b>3</b> 輸入學校密碼</span><span>✔ 完成</span></div></header>";
   if(DEMO)h+="<div class='notice'>🛠 預覽模式：尚未連接 Google 試算表，畫面為示範資料，無法實際報名。</div>";
@@ -303,9 +310,11 @@ document.addEventListener("click",function(ev){
   if(a==="reg"){modal={type:"reg",id:id,name:mineName||ls("trName")};render();return}
   if(a==="copy"){copy(linkOf(W(id)));return}
   if(a==="doreg"){
-    var name=v("f-name"),pw=v("f-pass");if(!name){modal.err="請選擇你的姓名";render();return}if(!pw){modal.err="請輸入報名密碼";render();return}
-    modal.name=name;ls("trName",name);mineName=name;
-    call("register",[modal.id,name,v("f-meal"),v("f-note"),pw],"報名成功！到時見 🌿");return}
+    var name=v("f-name"),pw=v("f-pass"),ext=null;if(!name){modal.err="請選擇你的姓名";render();return}
+    if(name===EXT){ext={name:v("f-xname").replace(/\s+/g,""),type:v("f-xtype"),unit:v("f-xunit")};if(ext.name.length<2){modal.err="請填寫你的全名";render();return}}
+    if(!pw){modal.err="請輸入報名密碼";render();return}
+    var who=ext?ext.name:name;modal.name=name;ls("trName",who);mineName=who;
+    call("register",[modal.id,who,v("f-meal"),v("f-note"),pw,ext],"報名成功！到時見 🌿");return}
   if(a==="cancel"){modal={type:"cancel",id:id};render();return}
   if(a==="docancel"){var p=v("c-pass");if(!p){modal.err="請輸入報名密碼";render();return}call("cancel",[modal.id,p],"已取消報名");return}
   if(a==="login"){modal={type:"login"};render();return}
@@ -325,6 +334,7 @@ document.addEventListener("click",function(ev){
 });
 document.addEventListener("change",function(ev){
   var t=ev.target;
+  if(t.getAttribute("data-ch")==="regname"){modal.name=t.value;modal.err="";render();return}
   if(t.getAttribute("data-ch")==="mine"){mineName=t.value;if(mineName)ls("trName",mineName);render();return}
   if(t.getAttribute("data-ch")==="wst"){call("adminSetStatus",[adminCode,t.getAttribute("data-id"),t.value],"狀態已更新");return}
   var up=t.getAttribute("data-up");

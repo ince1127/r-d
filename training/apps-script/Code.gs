@@ -186,10 +186,24 @@ function checkPw_(pw) {
   if (String(pw || '').trim() !== cfg_()['報名密碼']) throw new Error('報名密碼錯誤，請再確認一次');
 }
 
-function register(wid, name, meal, note, pw) {
+var EXT_GROUP = '兼任／代課教師';
+var EXT_TYPES = ['兼任教師', '代理教師', '代課教師', '其他'];
+
+function register(wid, name, meal, note, pw, ext) {
   checkPw_(pw);
-  var p = roster_().filter(function (r) { return r.n === name; })[0];
-  if (!p) throw new Error('名單中找不到這位老師，請洽承辦人');
+  var p;
+  if (ext && ext.name) {
+    // 不在名單上的兼任／代理／代課老師：手動填寫
+    name = String(ext.name).replace(/\s+/g, '').slice(0, 20);
+    if (name.length < 2) throw new Error('請填寫完整姓名');
+    var type = EXT_TYPES.indexOf(ext.type) >= 0 ? ext.type : '兼任教師';
+    var unit = String(ext.unit || '').trim().slice(0, 20);
+    p = roster_().filter(function (r) { return r.n === name; })[0] ||
+      { g: EXT_GROUP, n: name, u: type + (unit ? '・' + unit : '') };
+  } else {
+    p = roster_().filter(function (r) { return r.n === name; })[0];
+    if (!p) throw new Error('名單中找不到這位老師，請洽承辦人');
+  }
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
