@@ -210,7 +210,7 @@ function modalHtml(){
     h+="<div class='field'><label for='c-pass'>輸入報名密碼以確認取消</label><input id='c-pass' type='password' inputmode='numeric' autocomplete='off'></div><div class='hint' style='margin-top:6px'>請只取消自己的報名喔</div>";
     h+="<div class='err'>"+esc(m.err||"")+"</div><div class='row'><button class='btn ghost' data-a='close'>返回</button><button class='btn bad' data-a='docancel' "+dis+">"+(busy?"處理中…":"確定取消")+"</button></div>";
   }else if(m.type==="login"){
-    h+="<h3>管理者登入</h3><div class='field'><label for='l-code'>管理密碼</label><input id='l-code' type='password' inputmode='numeric' autocomplete='off'></div><div class='err'>"+esc(m.err||"")+"</div><div class='row'><button class='btn ghost' data-a='close'>取消</button><button class='btn dark' data-a='dologin' "+dis+">登入</button></div>";
+    h+="<h3>管理者登入</h3><div class='field'><label for='l-code'>管理密碼</label><input id='l-code' type='password' autocomplete='off'></div><div class='err'>"+esc(m.err||"")+"</div><div class='row'><button class='btn ghost' data-a='close'>取消</button><button class='btn dark' data-a='dologin' "+dis+">登入</button></div>";
   }else if(m.type==="edit"){
     var e=m.w;
     h+="<h3>"+(e.id?"編輯研習":"新增研習")+"</h3>";
